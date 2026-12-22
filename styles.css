@@ -209,6 +209,18 @@ img{max-width:100%;display:block}
 .reviews-link .reviews-text::after{content:" \2192";font-weight:800}
 .reviews-link:hover .reviews-text{border-bottom-color:var(--navy)}
 
+/* Testimonials */
+.testi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.testi{margin:0;background:#fff;border:1px solid #e7ebf2;border-radius:16px;padding:26px;box-shadow:0 6px 22px rgba(34,64,110,.06);display:flex;flex-direction:column;gap:13px}
+.testi-stars{color:#fbbc04;font-size:1.05rem;letter-spacing:3px;line-height:1}
+.testi blockquote{margin:0;font-size:1rem;line-height:1.6;color:var(--ink)}
+.testi figcaption{font-weight:800;color:var(--navy)}
+.testi figcaption span{font-weight:700;color:var(--muted);font-size:.85rem}
+.testi-foot{text-align:center;margin:30px 0 0;color:var(--muted);font-weight:700}
+.testi-foot a{color:var(--navy);font-weight:800;text-decoration:none;border-bottom:2px solid transparent;transition:border-color .15s}
+.testi-foot a:hover{border-bottom-color:var(--navy)}
+@media (max-width:720px){.testi-grid{grid-template-columns:1fr}}
+
 /* Navy top utility bar + keep quote heading legible on green */
 .topbar{background:var(--navy);color:#dfe6f3;font-size:.82rem}
 .topbar-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:38px;padding-top:4px;padding-bottom:4px}
