@@ -19,33 +19,58 @@ if (toggle && menu) {
 const yearEl = document.getElementById("year");
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-// Quote form — for now, opens the visitor's email app addressed to Top Clean.
-// (Later this can post straight into the CRM as a new lead.)
+// Quote form: sends the request to Top Clean by email, without leaving the page.
+const ESTIMATE_URL = "https://crm.topcleanmd.com/api/estimate-request";
 const form = document.getElementById("quoteForm");
 const note = document.getElementById("formNote");
 if (form) {
-  form.addEventListener("submit", (e) => {
+  const button = form.querySelector("button[type=submit]");
+  const label = button.textContent;
+  const say = (text, kind) => {
+    note.textContent = text;
+    note.className = `form-note ${kind}`;
+    if (text) note.scrollIntoView({ block: "center", behavior: "smooth" }); // clear of the floating button on phones
+  };
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const v = (id) => (document.getElementById(id)?.value || "").trim();
-    const name = v("name");
-    const phone = v("phone");
-    if (!name || !phone) {
-      note.textContent = "Please add your name and phone number.";
-      note.className = "form-note err";
+    if (button.disabled) return;
+    const data = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v).trim()]));
+    if (!data.name || data.phone.replace(/\D/g, "").length < 7) {
+      say("Please add your name and phone number.", "err");
+      document.getElementById(data.name ? "phone" : "name").focus();
       return;
     }
-    const body = [
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      `Email: ${v("email")}`,
-      `Address/area: ${v("address")}`,
-      `Service: ${v("service")}`,
-      "",
-      v("message"),
-    ].join("\n");
-    const subject = `Free estimate request — ${name}`;
-    window.location.href = `mailto:info@topcleanmd.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    note.textContent = "Opening your email app… or just call us at (443) 983-6317.";
-    note.className = "form-note ok";
+    if (data.email && !document.getElementById("email").checkValidity()) {
+      say("Please check your email address.", "err");
+      document.getElementById("email").focus();
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Sending…";
+    say("", "");
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 25000);
+    try {
+      const res = await fetch(ESTIMATE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        signal: stop.signal,
+      });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({}));
+        throw new Error(res.status === 400 && error ? error : "");
+      }
+      form.reset();
+      say("✓ Thank you! Your request has been received. We'll be in touch soon.", "ok");
+    } catch (err) {
+      // What they typed stays in the form, so nothing is lost.
+      const why = /^Please/.test(err.message) ? err.message : "Sorry, your request didn't go through.";
+      say(`${why} You can also call or text us at (443) 983-6317.`, "err");
+    } finally {
+      clearTimeout(timer);
+      button.disabled = false;
+      button.textContent = label;
+    }
   });
 }

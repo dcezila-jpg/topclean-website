@@ -149,8 +149,10 @@ img{max-width:100%;display:block}
   width:100%;padding:12px 14px;border:1px solid #d6ddd7;border-radius:10px;font:inherit;background:#fff}
 .quote-form input:focus,.quote-form select:focus,.quote-form textarea:focus{
   outline:0;border-color:var(--green);box-shadow:0 0 0 3px rgba(76,143,20,.18)}
+.quote-form .leave-blank{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.quote-form button:disabled{opacity:.65;cursor:default}
 .form-note{margin:12px 0 0;font-weight:600;text-align:center;min-height:1.2em}
-.form-note.ok{color:var(--green-d)}
+.form-note.ok{color:var(--green-d);background:#eef7e6;border:1px solid var(--green);border-radius:10px;padding:14px}
 .form-note.err{color:#b4231e}
 
 /* Footer */
